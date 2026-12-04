@@ -106,14 +106,6 @@ public:
 #if !defined(OPENVINO_STATIC_LIBRARY) && !defined(USE_STATIC_IE)
         ov::test::utils::register_template_plugin(core);
 #endif  // !OPENVINO_STATIC_LIBRARY && !USE_STATIC_IE
-        std::vector<std::string> deviceNames =
-            core.get_property("NPU", ov::available_devices.name()).as<std::vector<std::string>>();
-        for (auto name : deviceNames) {
-            if (target_device.find(name) != std::string::npos) {
-                isTargetDevice = true;
-                break;
-            }
-        }
         originalLogLevel = core.get_property("NPU", ov::log::level.name()).as<ov::log::Level>();
 
         APIBaseTest::SetUp();
@@ -147,7 +139,6 @@ protected:
     ov::Core core;
     ov::AnyMap configuration;
     std::string selectedModelName;
-    bool isTargetDevice = false;
     ov::log::Level originalLogLevel = ov::log::Level::ERR;
 };
 
@@ -258,9 +249,6 @@ InferWithHostCompileTests::RuntimeCompareSetupResult InferWithHostCompileTests::
 TEST_P(InferWithHostCompileTests, CompileAndImportAndInfer) {
     // Skip test according to plugin specific disabledTestPatterns() (if any)
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
     auto model = createModelByName(selectedModelName);
 
     ov::CompiledModel compiledModel;
@@ -282,9 +270,6 @@ TEST_P(InferWithHostCompileTests, CompileAndImportAndInfer) {
 TEST_P(InferWithHostCompileTests, CompileAndInferWithDecreasedSize) {
     // Skip test according to plugin specific disabledTestPatterns() (if any)
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     auto model = createModelByName(selectedModelName);
     ScopedLogCapture logCapture;
@@ -336,9 +321,6 @@ TEST_P(InferWithHostCompileTests, CompileAndInferWithDecreasedSize) {
 TEST_P(InferWithHostCompileTests, CompileAndInferWithIncreasedSize) {
     // Skip test according to plugin specific disabledTestPatterns() (if any)
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     auto model = createModelByName(selectedModelName);
     ScopedLogCapture logCapture;
@@ -390,9 +372,6 @@ TEST_P(InferWithHostCompileTests, CompileAndInferWithIncreasedSize) {
 TEST_P(InferWithHostCompileTests, CompileAndInferWithZeroTensor) {
     // Skip test according to plugin specific disabledTestPatterns() (if any)
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     auto model = createModelByName(selectedModelName);
     ScopedLogCapture logCapture;
@@ -492,9 +471,6 @@ TEST_P(InferWithHostCompileTests, CompileAndInferWithZeroTensor) {
 
 TEST_P(InferWithHostCompileTests, DynamicBatchUsesOneVMExecution) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
     if (!hasDynamicBatch(selectedModelName)) {
         GTEST_SKIP() << "Only applies to the dynamic-batch model";
     }
@@ -565,9 +541,6 @@ TEST_P(InferWithHostCompileTests, DynamicBatchUsesOneVMExecution) {
 // Verifies first-infer, reuse (same ptr), new-ptr, and shape-change for both modes.
 TEST_P(InferWithHostCompileTests, SharedCommonQueue_BasicInferAndReuse) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         ov::AnyMap cfg = configuration;
@@ -607,9 +580,6 @@ TEST_P(InferWithHostCompileTests, SharedCommonQueue_BasicInferAndReuse) {
 
 TEST_P(InferWithHostCompileTests, SharedCommonQueue_ZeroTensorInputOutputSet) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         ov::AnyMap cfg = configuration;
@@ -671,9 +641,6 @@ TEST_P(InferWithHostCompileTests, SharedCommonQueue_ZeroTensorInputOutputSet) {
 
 TEST_P(InferWithHostCompileTests, CompileTimeConfig_ModelPriority) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         for (auto priority : {ov::hint::Priority::LOW, ov::hint::Priority::MEDIUM, ov::hint::Priority::HIGH}) {
@@ -710,9 +677,6 @@ TEST_P(InferWithHostCompileTests, CompileTimeConfig_ModelPriority) {
 
 TEST_P(InferWithHostCompileTests, CompileTimeConfig_WorkloadType) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         for (auto workloadType : {ov::WorkloadType::DEFAULT, ov::WorkloadType::EFFICIENT}) {
@@ -749,9 +713,6 @@ TEST_P(InferWithHostCompileTests, CompileTimeConfig_WorkloadType) {
 
 TEST_P(InferWithHostCompileTests, CompileTimeConfig_Turbo) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         for (bool turbo : {false, true}) {
@@ -803,9 +764,6 @@ TEST_P(InferWithHostCompileTests, CompileTimeConfig_Turbo) {
 
 TEST_P(InferWithHostCompileTests, SetProperty_CombinedPriorityAndWorkload) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         ov::AnyMap cfg = configuration;
@@ -879,9 +837,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_CombinedPriorityAndWorkload) {
 // after set_property picks up the updated CommandQueueDesc.
 TEST_P(InferWithHostCompileTests, SetProperty_ModelPriority_SingleCompiledModel) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::hint::model_priority.name()] = ov::hint::Priority::LOW;
@@ -942,9 +897,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_ModelPriority_SingleCompiledModel)
 // otherwise the runtime destroys a fence on an already-freed queue (use-after-free).
 TEST_P(InferWithHostCompileTests, SetProperty_Priority_RetryAfterUndersizedOutput) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::hint::model_priority.name()] = ov::hint::Priority::LOW;
@@ -1010,9 +962,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_Priority_RetryAfterUndersizedOutpu
 // Skipped gracefully when the driver does not support workload_type.
 TEST_P(InferWithHostCompileTests, SetProperty_WorkloadType_SingleCompiledModel) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::intel_npu::shared_common_queue.name()] = true;
@@ -1063,9 +1012,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_WorkloadType_SingleCompiledModel) 
 // for the shared common queue configuration.
 TEST_P(InferWithHostCompileTests, CompileTimeConfig_Turbo_SharedCommonQueue) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     auto model = createModelByName(selectedModelName);
     ov::CompiledModel refModel;
@@ -1116,9 +1062,6 @@ TEST_P(InferWithHostCompileTests, CompileTimeConfig_Turbo_SharedCommonQueue) {
 //   reqB.infer() at LOW  → second transition
 TEST_P(InferWithHostCompileTests, SetProperty_Priority_BetweenTwoRequests) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::hint::model_priority.name()] = ov::hint::Priority::LOW;
@@ -1165,9 +1108,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_Priority_BetweenTwoRequests) {
 
 TEST_P(InferWithHostCompileTests, SetProperty_ModelPriority_SingleCompiledModel_NonSharedCommonQueue) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::hint::model_priority.name()] = ov::hint::Priority::LOW;
@@ -1214,9 +1154,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_ModelPriority_SingleCompiledModel_
 
 TEST_P(InferWithHostCompileTests, SetProperty_WorkloadType_SingleCompiledModel_NonSharedCommonQueue) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::intel_npu::shared_common_queue.name()] = false;
@@ -1265,9 +1202,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_WorkloadType_SingleCompiledModel_N
 
 TEST_P(InferWithHostCompileTests, CompileTimeConfig_Turbo_NonSharedCommonQueue) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     auto model = createModelByName(selectedModelName);
     ov::CompiledModel refModel;
@@ -1304,9 +1238,6 @@ TEST_P(InferWithHostCompileTests, CompileTimeConfig_Turbo_NonSharedCommonQueue) 
 
 TEST_P(InferWithHostCompileTests, SetProperty_Priority_BetweenTwoRequests_NonSharedCommonQueue) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     ov::AnyMap cfg = configuration;
     cfg[ov::hint::model_priority.name()] = ov::hint::Priority::LOW;
@@ -1359,9 +1290,6 @@ TEST_P(InferWithHostCompileTests, SetProperty_Priority_BetweenTwoRequests_NonSha
 // "execute_vm_runtime - started" is absent from the first-inference logs).
 TEST_P(InferWithHostCompileTests, MemRefReuse_SamePtrSameShape) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         ov::AnyMap cfg = configuration;
@@ -1417,9 +1345,6 @@ TEST_P(InferWithHostCompileTests, MemRefReuse_SamePtrSameShape) {
 // reset — if that bug were present every inference would incorrectly re-record).
 TEST_P(InferWithHostCompileTests, MemRefReuse_OutputPtrChange) {
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     for (bool sharedQueue : {true, false}) {
         ov::AnyMap cfg = configuration;
@@ -1481,9 +1406,6 @@ inline bool isElfBlob(const std::string& blob) {
 TEST_P(InferWithDefaultHostCompileTests, CompileDynamicModelWithNoHostCompileMode) {
     // Skip test according to plugin specific disabledTestPatterns() (if any)
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     auto model = createModelByName(selectedModelName);
 
@@ -1523,7 +1445,7 @@ TEST_P(InferWithDefaultHostCompileTests, CompileDynamicModelWithNoHostCompileMod
 }  // namespace test
 }  // namespace ov
 
-const std::vector<std::string> devices = {"NPU.4000", "NPU.5010", "NPU.6010"};
+const std::vector<std::string> devices = {ov::test::utils::getTestsDeviceFromPlatformEnvironment()};
 
 const std::vector<ov::AnyMap> configs = {
     {
@@ -1596,9 +1518,6 @@ struct AttentionDims {
 TEST_P(InferWithHostCompileUnboundedTests, ImportAndInferWithUnboundedDimensions) {
     // Skip test according to plugin specific disabledTestPatterns() (if any)
     SKIP_IF_CURRENT_TEST_IS_DISABLED()
-    if (!isTargetDevice) {
-        GTEST_SKIP() << "Skip test for current device";
-    }
 
     static const std::map<std::string, AttentionDims> models = {
         {"SDPA_UnboundedKV", {{1}, {4}, {128, true}, {32}, {64}, {32}}},
